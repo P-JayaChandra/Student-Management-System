@@ -37,3 +37,9 @@ class AcademicTests(TestCase):
   for name in ("students", "attendance", "results"):
    resp = self.client.get(reverse(name))
    self.assertEqual(resp.status_code, 200)
+ def test_academic_utils_helpers(self):
+  from .utils import grade_to_point, meets_attendance_threshold
+  self.assertEqual(grade_to_point("O"), 10)
+  self.assertEqual(grade_to_point("F"), 0)
+  self.assertTrue(meets_attendance_threshold(75.0))
+  self.assertFalse(meets_attendance_threshold(74.9))
