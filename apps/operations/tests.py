@@ -92,3 +92,14 @@ class OperationsViewTests(OperationsBaseMixin, TestCase):
         resp = self.client.get(reverse("fees"))
         self.assertContains(resp, "Own Fee")
         self.assertNotContains(resp, "Other Fee")
+class OperationsFormTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+
+    def test_valid_fee_invoice_and_book_forms(self):
+        inv_form = FeeInvoiceForm(data={"student": self.student.pk, "title": "Lab Fee", "amount": "1500.00", "due_date": "2026-09-01"})
+        self.assertTrue(inv_form.is_valid())
+        book_form = BookForm(data={"isbn": "978-0201633610", "title": "Design Patterns", "author": "Gamma", "total_copies": 2, "available_copies": 2})
+        self.assertTrue(book_form.is_valid())
+        notice_form = NoticeForm(data={"title": "Orientation", "message": "Monday 9 AM", "audience": "ALL"})
+        self.assertTrue(notice_form.is_valid())
