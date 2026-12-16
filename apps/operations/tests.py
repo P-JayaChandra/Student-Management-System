@@ -58,3 +58,17 @@ class TimetableConflictTests(OperationsBaseMixin, TestCase):
         )
         with self.assertRaises(ValidationError):
             entry.clean()
+class LibraryLoanTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+        self.book = Book.objects.create(isbn="978-0131103627", title="C Programming", author="Kernighan & Ritchie", total_copies=3, available_copies=3)
+
+    def test_returned_late_fine_calculation(self):
+        due = date(2026, 8, 10)
+        loan = BookLoan.objects.create(book=self.book, student=self.student, issued_on=date(2026, 8, 1), due_on=due, returned_on=due + timedelta(days=5))
+        self.assertEqual(loan.fine, Decimal("10.00"))
+
+    def test_returned_on_time_has_zero_fine(self):
+        due = date(2026, 8, 10)
+        loan = BookLoan.objects.create(book=self.book, student=self.student, issued_on=date(2026, 8, 1), due_on=due, returned_on=due)
+        self.assertEqual(loan.fine, 0)
