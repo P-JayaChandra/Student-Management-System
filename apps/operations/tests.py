@@ -103,3 +103,12 @@ class OperationsFormTests(OperationsBaseMixin, TestCase):
         self.assertTrue(book_form.is_valid())
         notice_form = NoticeForm(data={"title": "Orientation", "message": "Monday 9 AM", "audience": "ALL"})
         self.assertTrue(notice_form.is_valid())
+class OperationsUtilsTests(TestCase):
+    def test_calculate_overdue_days(self):
+        self.assertEqual(calculate_overdue_days(date(2026, 8, 10), returned_on=date(2026, 8, 14)), 4)
+        self.assertEqual(calculate_overdue_days(date(2026, 8, 10), returned_on=date(2026, 8, 8)), 0)
+
+    def test_invoice_status(self):
+        self.assertEqual(invoice_status(Decimal("100"), Decimal("100")), "PAID")
+        self.assertEqual(invoice_status(Decimal("100"), Decimal("40")), "PARTIAL")
+        self.assertEqual(invoice_status(Decimal("100"), Decimal("0")), "UNPAID")
