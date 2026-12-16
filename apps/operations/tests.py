@@ -72,3 +72,23 @@ class LibraryLoanTests(OperationsBaseMixin, TestCase):
         due = date(2026, 8, 10)
         loan = BookLoan.objects.create(book=self.book, student=self.student, issued_on=date(2026, 8, 1), due_on=due, returned_on=due)
         self.assertEqual(loan.fine, 0)
+class OperationsViewTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+        self.client.force_login(self.staff)
+
+    def test_operations_pages_render_for_authenticated_user(self):
+        for url_name in ("fees", "books", "notices", "timetable"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200)
+
+    def test_student_only_sees_own_invoices(self):
+        User = get_user_model()
+        other_u = User.objects.create_user(username="stud2", password="TestPass123!", role="STUDENT")
+        other_s = Student.objects.create(user=other_u, roll_number="CSE002", department=self.dept, course=self.course, semester=self.sem, admission_date=date(2026, 6, 1))
+        FeeInvoice.objects.create(student=self.student, title="Own Fee", amount=Decimal("100.00"), due_date=date(2026, 8, 1))
+        FeeInvoice.objects.create(student=other_s, title="Other Fee", amount=Decimal("200.00"), due_date=date(2026, 8, 1))
+        self.client.force_login(self.student_user)
+        resp = self.client.get(reverse("fees"))
+        self.assertContains(resp, "Own Fee")
+        self.assertNotContains(resp, "Other Fee")
