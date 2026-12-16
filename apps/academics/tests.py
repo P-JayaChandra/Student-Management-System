@@ -48,3 +48,10 @@ class AcademicTests(TestCase):
   fac = Faculty.objects.create(user=self.user, employee_id="EMP001", department=self.dept)
   self.assertEqual(str(fac), "EMP001")
   self.assertEqual(str(self.sem), "ECE-BT - Sem 1")
+ def test_attendance_and_mark_forms(self):
+  from .forms import AttendanceForm, MarkForm
+  att_form = AttendanceForm(data={"student": self.student.pk, "subject": self.subject.pk, "date": "2026-07-10", "present": True})
+  self.assertTrue(att_form.is_valid())
+  exam = Examination.objects.create(title="Quiz", semester=self.sem, subject=self.subject, exam_date=date(2026, 7, 20))
+  mark_form = MarkForm(data={"examination": exam.pk, "student": self.student.pk, "score": "88.50"})
+  self.assertTrue(mark_form.is_valid())
