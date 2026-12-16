@@ -21,3 +21,16 @@ class AccountTests(TestCase):
   self.client.force_login(user)
   resp = self.client.get(reverse("profile"))
   self.assertEqual(resp.status_code, 200)
+ def test_registration_form_accepts_valid_payload(self):
+  from .forms import RegistrationForm
+  form = RegistrationForm(data={
+   "username": "newstudent",
+   "first_name": "Kiran",
+   "last_name": "Kumar",
+   "email": "kiran@example.edu",
+   "phone": "9876543210",
+   "role": "STUDENT",
+   "password1": "ComplexPass987!",
+   "password2": "ComplexPass987!",
+  })
+  self.assertTrue(form.is_valid(), form.errors)
