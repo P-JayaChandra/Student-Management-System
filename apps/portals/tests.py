@@ -31,3 +31,13 @@ class StudentPortalContextTests(TestCase):
         resp = self.client.get(reverse("dashboard"))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["student"], student)
+class PortalUtilsTests(TestCase):
+    def test_summarize_invoice_totals(self):
+        class FakeInv:
+            def __init__(self, amount, paid_amount):
+                self.amount = amount
+                self.paid_amount = paid_amount
+                self.balance = max(amount - paid_amount, 0)
+
+        summary = summarize_invoice_totals([FakeInv(1000, 400), FakeInv(500, 500)])
+        self.assertEqual(summary, {"billed": 1500.0, "paid": 900.0, "balance": 600.0})
