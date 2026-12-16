@@ -57,3 +57,9 @@ This is a functional foundation, not a finished enterprise deployment. Some item
 
 ## Tests
 Run `python manage.py test`. Basic model and workflow tests are in `apps/*/tests.py`.
+## Additional Documentation
+- [API Routes](documentation/API_ROUTES.md)
+- [Roles & Permissions](documentation/ROLES_AND_PERMISSIONS.md)
+- [Models Reference](documentation/MODELS_REFERENCE.md)
+- [Deployment Checklist](documentation/DEPLOYMENT.md)
+- [FAQ](documentation/FAQ.md)
