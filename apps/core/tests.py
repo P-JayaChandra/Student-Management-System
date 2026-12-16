@@ -12,3 +12,8 @@ class DomainRulesServiceTests(SimpleTestCase):
         svc = PolicyValidationService()
         res = svc.validate_one("admissions_0001", {"application_score": 85})
         self.assertTrue(res["accepted"])
+    def test_validate_domain_filters_by_prefix(self):
+        svc = PolicyValidationService()
+        outcomes = svc.validate_domain("admissions", {"application_score": 90})
+        self.assertEqual(len(outcomes), 1000)
+        self.assertTrue(all(item["policy"].startswith("admissions_") for item in outcomes))
