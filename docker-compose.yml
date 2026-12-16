@@ -1,0 +1,18 @@
+services:
+  asms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asms-student-management
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+    volumes:
+      - asms_database:/app/database
+      - asms_media:/app/media
+    restart: unless-stopped
+
+volumes:
+  asms_database:
+  asms_media:
