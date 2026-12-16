@@ -112,3 +112,14 @@ class OperationsUtilsTests(TestCase):
         self.assertEqual(invoice_status(Decimal("100"), Decimal("100")), "PAID")
         self.assertEqual(invoice_status(Decimal("100"), Decimal("40")), "PARTIAL")
         self.assertEqual(invoice_status(Decimal("100"), Decimal("0")), "UNPAID")
+class CommunicationAndAuditModelTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+
+    def test_notice_message_and_audit_creation(self):
+        notice = Notice.objects.create(title="Exam Schedule", message="Starts next week", created_by=self.staff)
+        msg = Message.objects.create(sender=self.staff, recipient=self.student_user, subject="Welcome", body="Hello!")
+        log = AuditLog.objects.create(actor=self.staff, action="CREATE_NOTICE", detail=notice.title)
+        self.assertEqual(notice.audience, "ALL")
+        self.assertIsNone(msg.read_at)
+        self.assertEqual(log.action, "CREATE_NOTICE")
