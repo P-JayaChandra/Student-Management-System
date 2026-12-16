@@ -1,0 +1,36 @@
+from datetime import date, timedelta
+from decimal import Decimal
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.urls import reverse
+from apps.academics.models import AcademicYear, Course, Department, Semester, Student, Subject
+from .forms import BookForm, FeeInvoiceForm, NoticeForm
+from .models import AuditLog, Book, BookLoan, Classroom, FeeInvoice, FeePayment, Message, Notice, TimetableEntry
+from .utils import calculate_overdue_days, invoice_status
+
+
+class OperationsBaseMixin:
+    def _create_academic_context(self):
+        User = get_user_model()
+        self.staff = User.objects.create_user(username="staff1", password="TestPass123!", role="ADMIN")
+        self.student_user = User.objects.create_user(username="stud1", password="TestPass123!", role="STUDENT")
+        self.dept = Department.objects.create(code="CSE", name="Computer Science")
+        self.year = AcademicYear.objects.create(label="2026-27", starts_on=date(2026, 6, 1), ends_on=date(2027, 5, 31))
+        self.course = Course.objects.create(code="CSE-BT", name="B.Tech CSE", department=self.dept)
+        self.sem = Semester.objects.create(course=self.course, number=1, academic_year=self.year)
+        self.subject = Subject.objects.create(semester=self.sem, code="CS101", name="Programming", faculty=self.staff)
+        self.student = Student.objects.create(user=self.student_user, roll_number="CSE001", department=self.dept, course=self.course, semester=self.sem, admission_date=date(2026, 6, 1))
+
+
+class FeeModelTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+
+    def test_invoice_paid_and_balance_properties(self):
+        inv = FeeInvoice.objects.create(student=self.student, title="Tuition", amount=Decimal("50000.00"), due_date=date(2026, 7, 15))
+        self.assertEqual(inv.paid_amount, 0)
+        self.assertEqual(inv.balance, Decimal("50000.00"))
+        FeePayment.objects.create(invoice=inv, amount=Decimal("20000.00"), paid_on=date(2026, 7, 10), reference="TXN1", received_by=self.staff)
+        self.assertEqual(inv.paid_amount, Decimal("20000.00"))
+        self.assertEqual(inv.balance, Decimal("30000.00"))
