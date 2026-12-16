@@ -1,0 +1,1 @@
+Authored source files counted: 61\nNon-blank authored source lines: 553\nCounting excludes documentation, blank lines, dependencies, generated files and duplicated code.\n
