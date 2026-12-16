@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<div class="auth wide"><div class="eyebrow">JOIN THE CAMPUS</div><h1>Create account</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Register</button></form></div>{% endblock %}
