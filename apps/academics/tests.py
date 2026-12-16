@@ -25,3 +25,9 @@ class AcademicTests(TestCase):
   for score, expected in [(95, "O"), (82, "A+"), (73, "A"), (64, "B"), (52, "C"), (30, "F")]:
    mark = Mark(examination=exam, student=self.student, score=score)
    self.assertEqual(mark.grade(), expected)
+ def test_attendance_percentage_filtered_by_subject(self):
+  other_subj = Subject.objects.create(semester=self.sem, code="EC102", name="Signals")
+  Attendance.objects.create(student=self.student, subject=self.subject, date=date(2026, 7, 3), present=True, marked_by=self.user)
+  Attendance.objects.create(student=self.student, subject=other_subj, date=date(2026, 7, 3), present=False, marked_by=self.user)
+  self.assertEqual(Attendance.percentage(self.student, subject=self.subject), 100)
+  self.assertEqual(Attendance.percentage(self.student, subject=other_subj), 0)
