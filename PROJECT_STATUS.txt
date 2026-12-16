@@ -1,0 +1,6 @@
+ASMS package status
+===================
+Implemented: authentication and role field; academic hierarchy; student/faculty records; attendance; exams and marks/grades; fee invoices and payment model; timetable records with conflict validation; library inventory/loan model; notices and messaging models; dashboard; CSV exports; admin interface; setup scripts and documentation.
+Not yet implemented: see README.md for explicit deferred features.
+Authored source lines (non-blank): 553
+The requested 115,000+ genuine LOC target has NOT been met. No LOC inflation has been used.
