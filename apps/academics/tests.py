@@ -31,3 +31,9 @@ class AcademicTests(TestCase):
   Attendance.objects.create(student=self.student, subject=other_subj, date=date(2026, 7, 3), present=False, marked_by=self.user)
   self.assertEqual(Attendance.percentage(self.student, subject=self.subject), 100)
   self.assertEqual(Attendance.percentage(self.student, subject=other_subj), 0)
+ def test_academics_views_render_for_authenticated_user(self):
+  from django.urls import reverse
+  self.client.force_login(self.user)
+  for name in ("students", "attendance", "results"):
+   resp = self.client.get(reverse(name))
+   self.assertEqual(resp.status_code, 200)
