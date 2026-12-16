@@ -34,3 +34,27 @@ class FeeModelTests(OperationsBaseMixin, TestCase):
         FeePayment.objects.create(invoice=inv, amount=Decimal("20000.00"), paid_on=date(2026, 7, 10), reference="TXN1", received_by=self.staff)
         self.assertEqual(inv.paid_amount, Decimal("20000.00"))
         self.assertEqual(inv.balance, Decimal("30000.00"))
+class TimetableConflictTests(OperationsBaseMixin, TestCase):
+    def setUp(self):
+        self._create_academic_context()
+        self.room = Classroom.objects.create(name="LH-101", capacity=60)
+        TimetableEntry.objects.create(
+            subject=self.subject,
+            classroom=self.room,
+            day=0,
+            starts_at="09:00",
+            ends_at="10:00",
+            semester=self.sem,
+        )
+
+    def test_overlapping_room_raises_validation_error(self):
+        entry = TimetableEntry(
+            subject=self.subject,
+            classroom=self.room,
+            day=0,
+            starts_at="09:30",
+            ends_at="10:30",
+            semester=self.sem,
+        )
+        with self.assertRaises(ValidationError):
+            entry.clean()
