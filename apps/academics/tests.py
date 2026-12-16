@@ -1,0 +1,22 @@
+from datetime import date
+from django.test import TestCase
+from django.contrib.auth import get_user_model
+from .models import Department,AcademicYear,Course,Semester,Subject,Student,Attendance,Examination,Mark
+class AcademicTests(TestCase):
+ def setUp(self):
+  U=get_user_model()
+  self.user=U.objects.create_user(username="s1",password="TestPass123!")
+  self.dept=Department.objects.create(code="ECE",name="Electronics")
+  self.year=AcademicYear.objects.create(label="2026-27",starts_on=date(2026,6,1),ends_on=date(2027,5,31))
+  self.course=Course.objects.create(code="ECE-BT",name="B.Tech ECE",department=self.dept)
+  self.sem=Semester.objects.create(course=self.course,number=1,academic_year=self.year)
+  self.subject=Subject.objects.create(semester=self.sem,code="EC101",name="Circuits")
+  self.student=Student.objects.create(user=self.user,roll_number="ECE001",department=self.dept,course=self.course,semester=self.sem,admission_date=date(2026,6,1))
+ def test_attendance_percentage(self):
+  Attendance.objects.create(student=self.student,subject=self.subject,date=date(2026,7,1),present=True,marked_by=self.user)
+  Attendance.objects.create(student=self.student,subject=self.subject,date=date(2026,7,2),present=False,marked_by=self.user)
+  self.assertEqual(Attendance.percentage(self.student),50)
+ def test_grade(self):
+  exam=Examination.objects.create(title="Mid",semester=self.sem,subject=self.subject,exam_date=date(2026,8,1),max_marks=100)
+  mark=Mark.objects.create(examination=exam,student=self.student,score=86)
+  self.assertEqual(mark.grade(),"A+")
