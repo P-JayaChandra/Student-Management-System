@@ -17,3 +17,8 @@ class DomainRulesServiceTests(SimpleTestCase):
         outcomes = svc.validate_domain("admissions", {"application_score": 90})
         self.assertEqual(len(outcomes), 1000)
         self.assertTrue(all(item["policy"].startswith("admissions_") for item in outcomes))
+    def test_summarize_returns_expected_keys(self):
+        svc = PolicyValidationService()
+        summary = svc.summarize({"application_score": 50})
+        self.assertEqual(summary["checked"], 15000)
+        self.assertEqual(summary["passed"] + summary["failed"], 15000)
