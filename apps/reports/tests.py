@@ -38,3 +38,8 @@ class ReportsCsvTests(TestCase):
         body = resp.content.decode()
         self.assertIn("IT001", body)
         self.assertNotIn("IT002", body)
+class ReportsUtilsTests(TestCase):
+    def test_sanitize_csv_cell_prefixes_formulas(self):
+        self.assertEqual(sanitize_csv_cell("=SUM(A1:A2)"), "'=SUM(A1:A2)")
+        self.assertEqual(sanitize_csv_cell("Regular Text"), "Regular Text")
+        self.assertEqual(sanitize_csv_cell(None), "")
