@@ -20,3 +20,8 @@ class AcademicTests(TestCase):
   exam=Examination.objects.create(title="Mid",semester=self.sem,subject=self.subject,exam_date=date(2026,8,1),max_marks=100)
   mark=Mark.objects.create(examination=exam,student=self.student,score=86)
   self.assertEqual(mark.grade(),"A+")
+ def test_grade_boundaries(self):
+  exam = Examination.objects.create(title="Final", semester=self.sem, subject=self.subject, exam_date=date(2026, 11, 10), max_marks=100)
+  for score, expected in [(95, "O"), (82, "A+"), (73, "A"), (64, "B"), (52, "C"), (30, "F")]:
+   mark = Mark(examination=exam, student=self.student, score=score)
+   self.assertEqual(mark.grade(), expected)
