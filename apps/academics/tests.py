@@ -43,3 +43,8 @@ class AcademicTests(TestCase):
   self.assertEqual(grade_to_point("F"), 0)
   self.assertTrue(meets_attendance_threshold(75.0))
   self.assertFalse(meets_attendance_threshold(74.9))
+ def test_faculty_and_semester_string_representations(self):
+  from .models import Faculty
+  fac = Faculty.objects.create(user=self.user, employee_id="EMP001", department=self.dept)
+  self.assertEqual(str(fac), "EMP001")
+  self.assertEqual(str(self.sem), "ECE-BT - Sem 1")
